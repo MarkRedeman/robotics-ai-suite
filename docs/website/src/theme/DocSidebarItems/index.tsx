@@ -17,9 +17,9 @@ import styles from "./styles.module.css";
 
 const sections = [
   { sidebar: "developmentStackSidebar", label: "Overview" },
-  { sidebar: "physicalAiStudioSidebar", label: "Studio" },
-  { sidebar: "physicalAiTrainingSidebar", label: "Training (Learning)" },
-  { sidebar: "physicalAiRuntimeSidebar", label: "Runtime" },
+  { sidebar: "physicalAiStudioSidebar", label: "Physical AI Studio" },
+  { sidebar: "physicalAiTrainingSidebar", label: "Physical AI Learning" },
+  { sidebar: "physicalAiRuntimeSidebar", label: "Physical AI Runtime" },
 ];
 
 const IndependentCategories = createContext(false);

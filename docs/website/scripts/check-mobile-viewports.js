@@ -234,9 +234,9 @@ async function checkDocumentationPicker(page, testUrl) {
     ".theme-doc-sidebar-menu > .theme-doc-sidebar-item-category > .menu__list-item-collapsible > .menu__caret",
   );
   for (const [label, path, title] of [
-    ["Studio", "physical-ai/studio/", "Physical AI Studio"],
-    ["Training (Learning)", "physical-ai/training/", "Physical AI Training"],
-    ["Runtime", "physical-ai/runtime/", "Physical AI Runtime"],
+    ["Physical AI Studio", "physical-ai/studio/", "Physical AI Studio"],
+    ["Physical AI Learning", "physical-ai/training/", "Physical AI Training"],
+    ["Physical AI Runtime", "physical-ai/runtime/", "Physical AI Runtime"],
   ]) {
     await goTo(label, path);
     await sidebar.getByRole("link", { name: title, exact: true }).waitFor({ timeout: 10000 });
@@ -262,11 +262,11 @@ async function checkDocumentationPicker(page, testUrl) {
   await page.setViewportSize({ width: 390, height: 844 });
   const toggle = page.getByRole("button", { name: "Toggle navigation bar" });
   await toggle.click();
-  await goTo("Training (Learning)", "physical-ai/training/");
+  await goTo("Physical AI Learning", "physical-ai/training/");
   await toggle.click();
   const selected = await page.getByLabel("Documentation section").inputValue({ timeout: 10000 });
   if (selected !== "physicalAiTrainingSidebar") {
-    throw new Error(`Expected the mobile documentation picker to show Training, got ${selected}`);
+    throw new Error(`Expected the mobile documentation picker to show Physical AI Learning, got ${selected}`);
   }
   await goTo("Overview", "ai-suite-robotics/");
 }
