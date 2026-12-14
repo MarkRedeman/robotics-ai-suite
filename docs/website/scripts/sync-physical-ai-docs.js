@@ -79,7 +79,7 @@ function symlink(source, target, { optional = false } = {}) {
 
 function linkPluginKind(kind) {
   const sourceKindDir = path.join(PHYSICALAI_DIR, "plugins", kind);
-  const targetKindDir = path.join(TARGET_ROOT, "runtime", "plugins", kind);
+  const targetKindDir = path.join(TARGET_ROOT, "runtime", kind);
   if (!exists(sourceKindDir)) {
     log(`Skipping plugins/${kind}: ${sourceKindDir} does not exist`);
     return;
@@ -121,14 +121,6 @@ function buildRuntime() {
     symlink(path.join(sourceDocs, entry), path.join(runtimeDir, entry));
   }
   for (const kind of PLUGIN_KINDS) linkPluginKind(kind);
-
-  const pluginsDir = path.join(runtimeDir, "plugins");
-  fs.mkdirSync(pluginsDir, { recursive: true });
-  removePath(path.join(pluginsDir, "_category_.json"));
-  fs.writeFileSync(
-    path.join(pluginsDir, "_category_.json"),
-    `${JSON.stringify({ label: "Plugins", position: 4 }, null, 2)}\n`,
-  );
 }
 
 function main() {

@@ -9,7 +9,7 @@
 //   physical-ai-studio/application/docs/<x> -> /development-stack/physical-ai/studio/<x>
 //   physical-ai-studio/library/docs/<x>     -> /development-stack/physical-ai/training/<x>
 //   physicalai/docs/<x>                     -> /development-stack/physical-ai/runtime/<x>
-//   physicalai/plugins/{robots,cameras}/<x> -> /development-stack/physical-ai/runtime/plugins/<kind>/<x>
+//   physicalai/plugins/{robots,cameras}/<x> -> /development-stack/physical-ai/runtime/<kind>/<x>
 
 const ROUTE_ROOT = "/development-stack/physical-ai";
 
@@ -35,7 +35,7 @@ const RULES = [
   {
     pattern:
       /^https:\/\/github\.com\/openvinotoolkit\/physicalai\/blob\/main\/plugins\/(robots|cameras)(?:\/(.*))?$/,
-    route: (match) => `${ROUTE_ROOT}/runtime/plugins/${match[1]}`,
+    route: (match) => `${ROUTE_ROOT}/runtime/${match[1]}`,
     match: (path) => path.endsWith(".md"),
   },
 ];
