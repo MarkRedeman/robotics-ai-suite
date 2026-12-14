@@ -11,6 +11,7 @@
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
     "serve": "node scripts/serve.js",
+    "sync:docs": "node scripts/sync-physical-ai-docs.js",
     "test:mobile": "node scripts/check-mobile-viewports.js",
     "test:website": "node scripts/check-mobile-viewports.js"
   },

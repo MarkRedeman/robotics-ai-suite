@@ -1,0 +1,83 @@
+// Remark plugin: point links that cite the upstream Physical AI repositories at
+// the corresponding page on this site.
+//
+// The Physical AI docs under docs/user-guide/physical-ai/ are symlinks into
+// physicalai and physical-ai-studio, where links to sibling documents are
+// written as absolute GitHub URLs. Those URLs would send readers to GitHub
+// instead of the page we publish, so rewrite them to the local route.
+//
+//   physical-ai-studio/application/docs/<x> -> /development-stack/physical-ai/studio/<x>
+//   physical-ai-studio/library/docs/<x>     -> /development-stack/physical-ai/training/<x>
+//   physicalai/docs/<x>                     -> /development-stack/physical-ai/runtime/<x>
+//   physicalai/plugins/{robots,cameras}/<x> -> /development-stack/physical-ai/runtime/plugins/<kind>/<x>
+
+const ROUTE_ROOT = "/development-stack/physical-ai";
+
+const RULES = [
+  {
+    pattern:
+      /^https:\/\/github\.com\/open-edge-platform\/physical-ai-studio\/blob\/main\/application\/docs(?:\/(.*))?$/,
+    route: () => `${ROUTE_ROOT}/studio`,
+    match: (path) => path.endsWith(".md") || path === "" || path.endsWith("/"),
+  },
+  {
+    pattern:
+      /^https:\/\/github\.com\/open-edge-platform\/physical-ai-studio\/blob\/main\/library\/docs(?:\/(.*))?$/,
+    route: () => `${ROUTE_ROOT}/training`,
+    match: (path) => path.endsWith(".md") || path === "" || path.endsWith("/"),
+  },
+  {
+    pattern:
+      /^https:\/\/github\.com\/openvinotoolkit\/physicalai\/blob\/main\/docs(?:\/(.*))?$/,
+    route: () => `${ROUTE_ROOT}/runtime`,
+    match: (path) => path.endsWith(".md") || path === "" || path.endsWith("/"),
+  },
+  {
+    pattern:
+      /^https:\/\/github\.com\/openvinotoolkit\/physicalai\/blob\/main\/plugins\/(robots|cameras)(?:\/(.*))?$/,
+    route: (match) => `${ROUTE_ROOT}/runtime/plugins/${match[1]}`,
+    match: (path) => path.endsWith(".md"),
+  },
+];
+
+// Convert a repository-relative path into a Docusaurus route below `base`:
+// drop the Markdown extension and turn index/README files into directory URLs,
+// keeping any #anchor.
+function toRoute(base, rest) {
+  const [filePart, ...anchorParts] = (rest || "").split("#");
+  const anchor = anchorParts.length ? `#${anchorParts.join("#")}` : "";
+
+  let routePath = filePart.replace(/(^|\/)(index|README)\.md$/, "$1");
+  routePath = routePath.replace(/\.md$/, "");
+  if (routePath && !routePath.endsWith("/")) routePath += "/";
+
+  return `${base}/${routePath}${anchor}`;
+}
+
+function rewriteUrl(url) {
+  if (typeof url !== "string") return url;
+  for (const { pattern, route, match: matchesPath } of RULES) {
+    const match = pattern.exec(url);
+    // The last capture group is always the repository-relative path.
+    if (!match) continue;
+    const rest = match[match.length - 1] || "";
+    const filePart = rest.split("#")[0];
+    if (matchesPath(filePart)) return toRoute(route(match), rest);
+  }
+  return url;
+}
+
+function visitLinks(node) {
+  if (!node || typeof node !== "object") return;
+  if (node.type === "link" && typeof node.url === "string") {
+    node.url = rewriteUrl(node.url);
+  }
+  if (Array.isArray(node.children)) {
+    for (const child of node.children) visitLinks(child);
+  }
+}
+
+module.exports = function rewritePhysicalAiLinks() {
+  return (tree) => visitLinks(tree);
+};
+module.exports.rewriteUrl = rewriteUrl;

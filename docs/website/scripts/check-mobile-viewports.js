@@ -235,8 +235,8 @@ async function checkDocumentationPicker(page, testUrl) {
   );
   for (const [label, path, title] of [
     ["Studio", "physical-ai/studio/", "Physical AI Studio"],
-    ["Training (Learning)", "physical-ai/training/", "Physical AI Training"],
-    ["Runtime", "physical-ai/runtime/", "OpenVINO Physical AI Runtime"],
+    ["Training (Learning)", "physical-ai/training/", "PhysicalAI Library Documentation"],
+    ["Runtime", "physical-ai/runtime/", "PhysicalAI Documentation"],
   ]) {
     await goTo(label, path);
     await sidebar.getByRole("link", { name: title, exact: true }).waitFor({ timeout: 10000 });

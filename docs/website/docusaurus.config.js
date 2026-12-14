@@ -5,6 +5,7 @@ const { themes } = require("prism-react-renderer");
 
 const legacyRedirects = require("./plugins/legacy-redirects");
 const remarkAiActions = require("./plugins/llms-text/remark-ai-actions");
+const remarkRewritePhysicalAiLinks = require("./plugins/rewrite-physical-ai-links");
 const configBaseUrl = (process.env.BASE_URL || "/").replace(/\/?$/, "/");
 
 // Header text for the generated llms.txt (see plugins/llms-text).
@@ -134,8 +135,13 @@ async function createConfig() {
           exclude: [
             "README.md",
             "**/fragment_*.md",
+            "**/feature_plans/**",
           ],
-          remarkPlugins: [remarkMath, remarkAiActions],
+          remarkPlugins: [
+            remarkMath,
+            remarkAiActions,
+            remarkRewritePhysicalAiLinks,
+          ],
           rehypePlugins: [rehypeKatex],
         },
         blog: false,
@@ -150,6 +156,14 @@ async function createConfig() {
   ],
 
   plugins: [
+    function symlinkSupport() {
+      return {
+        name: "symlink-support",
+        configureWebpack() {
+          return { resolve: { symlinks: false } };
+        },
+      };
+    },
     legacyRedirects,
     require.resolve("./plugins/site-search"),
     require.resolve("./plugins/model-routes.js"),
