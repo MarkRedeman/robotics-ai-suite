@@ -98,6 +98,9 @@ Right now `docs/user-guide/physical-ai/{studio,training,runtime}` are local syml
   - `plugins/cameras/physicalai-zed-uvc-plugin`
   Adding `README.md` files in `physicalai` will automatically surface them on the next sync.
 - **Learning `Plugins` (`plugins/policies/lerobot/README.md`):** Decide whether policy plugins in `physical-ai-studio/plugins/policies/` should also be synced into Learning docs alongside `policies/lerobot.md`.
+- **Studio integration & plugin sections in Runtime and Learning:**
+  - Add a **Physical AI Studio** section under **Getting Started** of both Runtime and Learning (explaining how users can run/train through Studio alongside standalone CLI/Python usage).
+  - Add a **Physical AI Studio** section under **Development** of both Runtime and Learning covering how each library integrates into Studio and how to contribute across the boundary, plus a **Plugins** authoring section (keeping the Learning plugin-authoring section as an empty placeholder/stub for now).
 - **Technical review:** Confirm installation commands, hardware/backend compatibility notes, and policy details in the new Studio Diátaxis pages and Learning `policies/` pages with the respective owners before publishing to `main`.
 
 ### 4. Upstream Repo Guardrails
