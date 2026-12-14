@@ -224,7 +224,7 @@ async function checkDocumentationPicker(page, testUrl) {
   const docs = new URL("development-stack/", testUrl.replace(/\/?$/, "/"));
   const sidebar = page.getByRole("navigation", { name: "Docs sidebar" });
   const productTabs = page.locator('[role="tablist"][aria-label="Product"]:visible');
-  const suiteTab = productTabs.getByRole("tab", { name: "Development Stack", exact: true });
+  const suiteTab = productTabs.getByRole("tab", { name: "Robotics AI Suite", exact: true });
   const physicalAiTab = productTabs.getByRole("tab").nth(1);
 
   const waitForPage = async (path, title) => {
@@ -258,6 +258,12 @@ async function checkDocumentationPicker(page, testUrl) {
   };
 
   await page.setViewportSize({ width: 1280, height: 800 });
+
+  const menu = await openProductMenu();
+  if (!(await menu.getByRole("menuitem", { name: "Robotics AI Suite", exact: true }).isVisible())) {
+    throw new Error("Expected the product dropdown menu to include Robotics AI Suite");
+  }
+  await physicalAiTab.click();
 
   const topLevelCarets = sidebar.locator(
     ".theme-doc-sidebar-menu > .theme-doc-sidebar-item-category > .menu__list-item-collapsible > .menu__caret",

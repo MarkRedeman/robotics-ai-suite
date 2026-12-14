@@ -26,13 +26,12 @@ import {
 import styles from "./styles.module.css";
 
 const sections = [
-  { sidebar: "developmentStackSidebar", label: "Development Stack" },
+  { sidebar: "developmentStackSidebar", label: "Robotics AI Suite" },
   { sidebar: "physicalAiStudioSidebar", label: "Physical AI Studio", shortLabel: "Studio" },
   { sidebar: "physicalAiTrainingSidebar", label: "Physical AI Learning", shortLabel: "Learning" },
   { sidebar: "physicalAiRuntimeSidebar", label: "Physical AI Runtime", shortLabel: "Runtime" },
 ] as const;
 
-const productSections = sections.filter((section) => section.sidebar !== "developmentStackSidebar");
 const suiteSection = sections[0];
 
 const IndependentCategories = createContext(false);
@@ -187,7 +186,7 @@ function SectionPicker({ selected, activeVersion }: {
           aria-label="Physical AI products"
           onKeyDown={onMenuKeyDown}
         >
-          {productSections.map(({ sidebar, label }) => {
+          {sections.map(({ sidebar, label }) => {
             const isActive = selected?.sidebar === sidebar;
             return (
               <li key={sidebar} role="none">
