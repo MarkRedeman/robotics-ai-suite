@@ -224,7 +224,7 @@ async function checkDocumentationPicker(page, testUrl) {
   const docs = new URL("development-stack/", testUrl.replace(/\/?$/, "/"));
   const sidebar = page.getByRole("navigation", { name: "Docs sidebar" });
   const productTabs = page.locator('[role="tablist"][aria-label="Product"]:visible');
-  const suiteTab = productTabs.getByRole("tab", { name: "Robotics AI Suite", exact: true });
+  const suiteTab = productTabs.getByRole("tab", { name: "Development Stack", exact: true });
   const physicalAiTab = productTabs.getByRole("tab").nth(1);
 
   const waitForPage = async (path, title) => {

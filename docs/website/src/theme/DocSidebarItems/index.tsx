@@ -26,7 +26,7 @@ import {
 import styles from "./styles.module.css";
 
 const sections = [
-  { sidebar: "developmentStackSidebar", label: "Robotics AI Suite" },
+  { sidebar: "developmentStackSidebar", label: "Development Stack" },
   { sidebar: "physicalAiStudioSidebar", label: "Physical AI Studio", shortLabel: "Studio" },
   { sidebar: "physicalAiTrainingSidebar", label: "Physical AI Learning", shortLabel: "Learning" },
   { sidebar: "physicalAiRuntimeSidebar", label: "Physical AI Runtime", shortLabel: "Runtime" },
