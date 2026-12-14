@@ -34,4 +34,10 @@ Extract Visual SLAM keypoints and descriptors with Intel GPU acceleration.
 
 </GridCard>
 
+<GridCard title="GPU SIFT Extractor" to="/development-stack/components/sensors/sift-extractor/">
+
+Extract float L2 SIFT keypoints and descriptors with GPU acceleration.
+
+</GridCard>
+
 </Grid>

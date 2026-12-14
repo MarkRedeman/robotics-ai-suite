@@ -303,6 +303,11 @@ const sidebars = {
                   "type": "doc",
                   "id": "components/sensors/orb-extractor",
                   "label": "GPU ORB Extractor"
+                },
+                {
+                  "type": "doc",
+                  "id": "components/sensors/sift-extractor",
+                  "label": "GPU SIFT Extractor"
                 }
               ]
             }
