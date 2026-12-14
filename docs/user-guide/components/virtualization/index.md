@@ -16,6 +16,12 @@ Build a `qcow2` ubuntu guest image.
 
 </GridCard>
 
+<GridCard title="KVM Robotics Configurator" to="/development-stack/components/virtualization/kvm_config_tool_guide/">
+
+Configure host CPU topology, task groups, and VMs, and generate boot parameters, QEMU launch scripts, and libvirt XML.
+
+</GridCard>
+
 <GridCard title="Canonical Workshop Environments" to="/development-stack/components/virtualization/workshops/">
 
 Run Robotics AI Suite components in containers with the host's GPU, NPU, cameras and desktop, on ROS 2 Jazzy and Humble side by side.

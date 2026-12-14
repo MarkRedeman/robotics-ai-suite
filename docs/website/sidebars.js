@@ -372,6 +372,11 @@ const sidebars = {
               "label": "Image Build"
             },
             {
+              "type": "doc",
+              "id": "components/virtualization/kvm_config_tool_guide",
+              "label": "KVM Robotics Configurator"
+            },
+            {
               "type": "category",
               "label": "Canonical Workshop Environments",
               "link": {
