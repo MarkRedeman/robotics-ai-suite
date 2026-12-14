@@ -173,6 +173,10 @@ function visitLinks(node, pluginBase) {
       node.url = rewriteUrl(node.url);
     }
   }
+  if (node.type === "image" && pluginBase && typeof node.url === "string") {
+    const match = /^docs\/([^/#]+)$/.exec(node.url);
+    if (match) node.url = `./${match[1]}`;
+  }
   if (Array.isArray(node.children)) {
     for (const child of node.children) visitLinks(child, pluginBase);
   }
