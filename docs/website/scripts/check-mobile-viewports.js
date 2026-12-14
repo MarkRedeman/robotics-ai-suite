@@ -222,14 +222,43 @@ async function checkSite(browser, testUrl, origin) {
 
 async function checkDocumentationPicker(page, testUrl) {
   const docs = new URL("development-stack/", testUrl.replace(/\/?$/, "/"));
-  const goTo = async (label, path) => {
-    await page.getByLabel("Product").selectOption({ label }, { timeout: 10000 });
+  const sidebar = page.getByRole("navigation", { name: "Docs sidebar" });
+  const productTabs = page.locator('[role="tablist"][aria-label="Product"]:visible');
+  const suiteTab = productTabs.getByRole("tab", { name: "Robotics AI Suite", exact: true });
+  const physicalAiTab = productTabs.getByRole("tab").nth(1);
+
+  const waitForPage = async (path, title) => {
     const target = new URL(path, docs).href.replace(/\/$/, "");
     await page.waitForURL((url) => url.href.replace(/\/$/, "") === target, { timeout: 10000 });
-    await page.locator("main h1").waitFor({ timeout: 10000 });
+    await page.waitForFunction(
+      (expected) => document.querySelector("main h1")?.textContent?.trim() === expected,
+      title,
+      { timeout: 10000 },
+    );
   };
 
-  const sidebar = page.getByRole("navigation", { name: "Docs sidebar" });
+  const openProductMenu = async () => {
+    const menu = page.locator('[role="menu"][aria-label="Physical AI products"]:visible');
+    if (!(await menu.isVisible())) {
+      await physicalAiTab.click();
+    }
+    await menu.waitFor({ state: "visible", timeout: 10000 });
+    return menu;
+  };
+
+  const goToProduct = async (label, path, title) => {
+    const menu = await openProductMenu();
+    await menu.getByRole("menuitem", { name: label, exact: true }).click();
+    await waitForPage(path, title);
+  };
+
+  const goToSuite = async () => {
+    await suiteTab.click();
+    await waitForPage("ai-suite-robotics/", "Robotics AI Suite");
+  };
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+
   const topLevelCarets = sidebar.locator(
     ".theme-doc-sidebar-menu > .theme-doc-sidebar-item-category > .menu__list-item-collapsible > .menu__caret",
   );
@@ -238,8 +267,13 @@ async function checkDocumentationPicker(page, testUrl) {
     ["Physical AI Learning", "physical-ai/training/", "Physical AI Learning"],
     ["Physical AI Runtime", "physical-ai/runtime/", "Physical AI Runtime"],
   ]) {
-    await goTo(label, path);
+    await goToProduct(label, path, title);
     await sidebar.getByRole("link", { name: title, exact: true }).waitFor({ timeout: 10000 });
+    const tabLabel = (await physicalAiTab.innerText()).trim();
+    const shortLabel = title.replace("Physical AI ", "");
+    if (tabLabel !== shortLabel) {
+      throw new Error(`Expected the Physical AI tab to show ${shortLabel}, got ${tabLabel}`);
+    }
     const expandedStates = () => topLevelCarets.evaluateAll((buttons) =>
       buttons.map((button) => button.getAttribute("aria-expanded")));
     const initial = await expandedStates();
@@ -256,19 +290,19 @@ async function checkDocumentationPicker(page, testUrl) {
       throw new Error(`Opening a ${label} category closed another: ${reopened}`);
     }
   }
-  await goTo("Robotics AI Suite", "ai-suite-robotics/");
+  await goToSuite();
   await sidebar.getByRole("link", { name: "System Requirements", exact: true }).waitFor({ timeout: 10000 });
 
   await page.setViewportSize({ width: 390, height: 844 });
   const toggle = page.getByRole("button", { name: "Toggle navigation bar" });
   await toggle.click();
-  await goTo("Physical AI Learning", "physical-ai/training/");
+  await goToProduct("Physical AI Learning", "physical-ai/training/", "Physical AI Learning");
   await toggle.click();
-  const selected = await page.getByLabel("Product").inputValue({ timeout: 10000 });
-  if (selected !== "physicalAiTrainingSidebar") {
-    throw new Error(`Expected the mobile documentation picker to show Physical AI Learning, got ${selected}`);
+  const mobileTabLabel = (await physicalAiTab.innerText()).trim();
+  if (!mobileTabLabel.includes("Learning")) {
+    throw new Error(`Expected the mobile Physical AI tab to show Learning, got ${mobileTabLabel}`);
   }
-  await goTo("Robotics AI Suite", "ai-suite-robotics/");
+  await goToSuite();
 }
 
 run().catch((err) => {
