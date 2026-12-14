@@ -23,6 +23,7 @@ const ROUTES = [
   { path: "/development-stack/ai-suite-robotics/", hydrated: true },
   { path: "/development-stack/hardware_blueprints/", hydrated: true },
   { path: "/development-stack/platform_foundation/getting_started/step_by_step/", hydrated: true },
+  { path: "/development-stack/physical-ai/runtime/", hydrated: true },
 ];
 
 const BROWSERS = [
@@ -196,6 +197,9 @@ async function checkSite(browser, testUrl, origin) {
       } else {
         console.log("  ✓ IGHF <html> classes and shared footer preserved across doc SPA navigation");
       }
+
+      await checkDocumentationPicker(page, testUrl);
+      console.log("  ✓ Documentation picker switches sidebars on desktop and mobile");
     }
     console.log("");
   }
@@ -214,6 +218,57 @@ async function checkSite(browser, testUrl, origin) {
   } else {
     console.log("✅ Website regression checks passed!");
   }
+}
+
+async function checkDocumentationPicker(page, testUrl) {
+  const docs = new URL("development-stack/", testUrl.replace(/\/?$/, "/"));
+  const goTo = async (label, path) => {
+    await page.getByLabel("Documentation section").selectOption({ label }, { timeout: 10000 });
+    const target = new URL(path, docs).href.replace(/\/$/, "");
+    await page.waitForURL((url) => url.href.replace(/\/$/, "") === target, { timeout: 10000 });
+    await page.locator("main h1").waitFor({ timeout: 10000 });
+  };
+
+  const sidebar = page.getByRole("navigation", { name: "Docs sidebar" });
+  const topLevelCarets = sidebar.locator(
+    ".theme-doc-sidebar-menu > .theme-doc-sidebar-item-category > .menu__list-item-collapsible > .menu__caret",
+  );
+  for (const [label, path, title] of [
+    ["Studio", "physical-ai/studio/", "Physical AI Studio"],
+    ["Training (Learning)", "physical-ai/training/", "Physical AI Training"],
+    ["Runtime", "physical-ai/runtime/", "OpenVINO Physical AI Runtime"],
+  ]) {
+    await goTo(label, path);
+    await sidebar.getByRole("link", { name: title, exact: true }).waitFor({ timeout: 10000 });
+    const expandedStates = () => topLevelCarets.evaluateAll((buttons) =>
+      buttons.map((button) => button.getAttribute("aria-expanded")));
+    const initial = await expandedStates();
+    if (initial.length < 2 || initial.some((state) => state !== "true")) {
+      throw new Error(`Expected all top-level ${label} categories to start expanded: ${initial}`);
+    }
+    await topLevelCarets.first().click();
+    if (await topLevelCarets.first().getAttribute("aria-expanded") !== "false") {
+      throw new Error(`Expected the first ${label} category to collapse`);
+    }
+    await topLevelCarets.first().click();
+    const reopened = await expandedStates();
+    if (reopened.some((state) => state !== "true")) {
+      throw new Error(`Opening a ${label} category closed another: ${reopened}`);
+    }
+  }
+  await goTo("Overview", "ai-suite-robotics/");
+  await sidebar.getByRole("link", { name: "System Requirements", exact: true }).waitFor({ timeout: 10000 });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const toggle = page.getByRole("button", { name: "Toggle navigation bar" });
+  await toggle.click();
+  await goTo("Training (Learning)", "physical-ai/training/");
+  await toggle.click();
+  const selected = await page.getByLabel("Documentation section").inputValue({ timeout: 10000 });
+  if (selected !== "physicalAiTrainingSidebar") {
+    throw new Error(`Expected the mobile documentation picker to show Training, got ${selected}`);
+  }
+  await goTo("Overview", "ai-suite-robotics/");
 }
 
 run().catch((err) => {

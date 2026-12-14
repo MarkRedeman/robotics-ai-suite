@@ -1,0 +1,23 @@
+.picker {
+  margin: 0 0 0.75rem;
+  padding: 0 0.7rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.picker select {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.4rem;
+  border: 1px solid var(--ifm-color-emphasis-500);
+  border-radius: 6px;
+  font: inherit;
+  color: var(--ifm-font-color-base);
+  background-color: var(--ifm-background-surface-color);
+}
+
+.picker select:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}

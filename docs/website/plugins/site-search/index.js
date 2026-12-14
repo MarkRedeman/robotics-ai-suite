@@ -45,6 +45,7 @@ function sectionForRelPath(relPath) {
   if (relPath.startsWith("platform_foundation/")) return "Getting Started";
   if (relPath.startsWith("components/")) return "Components";
   if (relPath.startsWith("ai_resources/")) return "AI Toolkits";
+  if (relPath.startsWith("physical-ai/")) return "Physical AI";
   if (relPath.startsWith("resources/")) return "Resources";
   return "Robotics AI Suite";
 }

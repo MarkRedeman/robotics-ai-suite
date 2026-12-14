@@ -18,6 +18,18 @@ const LLMS_SIDEBARS_CONFIG = {
     description:
       "The layered bring-up stack: development kits, OS setup, real-time, middleware, sensors, models, and frameworks.",
   },
+  physicalAiStudioSidebar: {
+    title: "Physical AI Studio",
+    description: "Studio installation, tutorials, and workflow guides.",
+  },
+  physicalAiTrainingSidebar: {
+    title: "Physical AI Training",
+    description: "Guides to training, evaluating, and exporting robot policies.",
+  },
+  physicalAiRuntimeSidebar: {
+    title: "OpenVINO Physical AI Runtime",
+    description: "Runtime deployment guides and robot, camera, and policy catalogs.",
+  },
   blueprintsSidebar: {
     title: "Hardware Blueprints",
     description:
