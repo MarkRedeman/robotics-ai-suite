@@ -11,10 +11,17 @@
 //   physicalai/docs/<x>                     -> /development-stack/physical-ai/runtime/<x>
 //   physicalai/plugins/{robots,cameras}/<plugin>/docs/<x>.md -> /development-stack/physical-ai/runtime/<kind>/<plugin>/<x>
 //   physicalai/plugins/{robots,cameras}/<x> -> /development-stack/physical-ai/runtime/<kind>/<x>
+//
+// The same mappings are also generated from docs/website/physical-ai-manifest.json
+// for each source's configured repository and ref (which may contain slashes).
+
+const fs = require("node:fs");
+const path = require("node:path");
 
 const ROUTE_ROOT = "/development-stack/physical-ai";
+const MANIFEST_PATH = path.resolve(__dirname, "..", "physical-ai-manifest.json");
 
-const RULES = [
+const BASE_RULES = [
   {
     pattern:
       /^https:\/\/github\.com\/open-edge-platform\/physical-ai-studio\/blob\/main\/application\/docs(?:\/(.*))?$/,
@@ -46,6 +53,89 @@ const RULES = [
     match: (path) => path.endsWith(".md"),
   },
 ];
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function trimSlashes(value) {
+  return value.replace(/^\/+|\/+$/g, "");
+}
+
+function manifestRulesFrom(manifest) {
+  const rules = [];
+  if (!manifest || !Array.isArray(manifest.sources)) return rules;
+
+  for (const source of manifest.sources) {
+    if (
+      !source ||
+      typeof source.repo !== "string" ||
+      typeof source.ref !== "string" ||
+      !Array.isArray(source.targets)
+    ) {
+      continue;
+    }
+    const repoBase = source.repo
+      .replace(/\/+$/g, "")
+      .replace(/\.git$/g, "")
+      .replace(/\/+$/g, "");
+    const base = `${escapeRegExp(repoBase)}/blob/${escapeRegExp(trimSlashes(source.ref))}`;
+
+    for (const target of source.targets) {
+      if (
+        !target ||
+        typeof target.from !== "string" ||
+        typeof target.to !== "string"
+      ) {
+        continue;
+      }
+      const from = escapeRegExp(trimSlashes(target.from));
+      const to = trimSlashes(target.to);
+
+      if (target.kind === "plugin-docs") {
+        const kinds =
+          Array.isArray(target.kinds) && target.kinds.length
+            ? target.kinds
+            : ["robots", "cameras"];
+        const kindPattern = kinds.map(escapeRegExp).join("|");
+        const subdir = escapeRegExp(trimSlashes(target.subdir || "docs"));
+        rules.push({
+          pattern: new RegExp(
+            `^${base}/${from}/(${kindPattern})/([^/]+)/${subdir}/(.+)$`,
+          ),
+          route: (match) => `${ROUTE_ROOT}/${to}/${match[1]}/${match[2]}`,
+          match: (filePath) => filePath.endsWith(".md"),
+        });
+        rules.push({
+          pattern: new RegExp(
+            `^${base}/${from}/(${kindPattern})(?:/(.*))?$`,
+          ),
+          route: (match) => `${ROUTE_ROOT}/${to}/${match[1]}`,
+          match: (filePath) => filePath.endsWith(".md"),
+        });
+      } else {
+        rules.push({
+          pattern: new RegExp(`^${base}/${from}(?:/(.*))?$`),
+          route: () => `${ROUTE_ROOT}/${to}`,
+          match: (filePath) =>
+            filePath.endsWith(".md") || filePath === "" || filePath.endsWith("/"),
+        });
+      }
+    }
+  }
+  return rules;
+}
+
+function loadManifestRules() {
+  try {
+    const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
+    return manifestRulesFrom(manifest);
+  } catch {
+    return [];
+  }
+}
+
+const RULES = [...BASE_RULES, ...loadManifestRules()];
 
 // Convert a repository-relative path into a Docusaurus route below `base`:
 // drop the Markdown extension and turn index/README files into directory URLs,
