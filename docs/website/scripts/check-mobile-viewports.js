@@ -223,7 +223,7 @@ async function checkSite(browser, testUrl, origin) {
 async function checkDocumentationPicker(page, testUrl) {
   const docs = new URL("development-stack/", testUrl.replace(/\/?$/, "/"));
   const goTo = async (label, path) => {
-    await page.getByLabel("Documentation section").selectOption({ label }, { timeout: 10000 });
+    await page.getByLabel("Product").selectOption({ label }, { timeout: 10000 });
     const target = new URL(path, docs).href.replace(/\/$/, "");
     await page.waitForURL((url) => url.href.replace(/\/$/, "") === target, { timeout: 10000 });
     await page.locator("main h1").waitFor({ timeout: 10000 });
@@ -235,7 +235,7 @@ async function checkDocumentationPicker(page, testUrl) {
   );
   for (const [label, path, title] of [
     ["Physical AI Studio", "physical-ai/studio/", "Physical AI Studio"],
-    ["Physical AI Learning", "physical-ai/training/", "Physical AI Training"],
+    ["Physical AI Learning", "physical-ai/training/", "Physical AI Learning"],
     ["Physical AI Runtime", "physical-ai/runtime/", "Physical AI Runtime"],
   ]) {
     await goTo(label, path);
@@ -256,7 +256,7 @@ async function checkDocumentationPicker(page, testUrl) {
       throw new Error(`Opening a ${label} category closed another: ${reopened}`);
     }
   }
-  await goTo("Overview", "ai-suite-robotics/");
+  await goTo("Robotics AI Suite", "ai-suite-robotics/");
   await sidebar.getByRole("link", { name: "System Requirements", exact: true }).waitFor({ timeout: 10000 });
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -264,11 +264,11 @@ async function checkDocumentationPicker(page, testUrl) {
   await toggle.click();
   await goTo("Physical AI Learning", "physical-ai/training/");
   await toggle.click();
-  const selected = await page.getByLabel("Documentation section").inputValue({ timeout: 10000 });
+  const selected = await page.getByLabel("Product").inputValue({ timeout: 10000 });
   if (selected !== "physicalAiTrainingSidebar") {
     throw new Error(`Expected the mobile documentation picker to show Physical AI Learning, got ${selected}`);
   }
-  await goTo("Overview", "ai-suite-robotics/");
+  await goTo("Robotics AI Suite", "ai-suite-robotics/");
 }
 
 run().catch((err) => {

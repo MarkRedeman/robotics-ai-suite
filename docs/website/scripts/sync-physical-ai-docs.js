@@ -31,7 +31,7 @@ const TARGET_ROOT = path.resolve(
 
 // Files kept when mirroring a plugin directory. Sources, tests, build config and
 // the changelog stay in the upstream repository.
-const PLUGIN_DOC_ENTRIES = ["README.md", "TROUBLESHOOTING.md", "docs"];
+const PLUGIN_DOC_ENTRIES = ["README.md", "TROUBLESHOOTING.md"];
 const PLUGIN_KINDS = ["robots", "cameras"];
 
 let linkCount = 0;
@@ -102,6 +102,19 @@ function linkPluginKind(kind) {
         optional: true,
       }),
     );
+    const docsDir = path.join(pluginDir, "docs");
+    if (exists(docsDir)) {
+      for (const doc of fs.readdirSync(docsDir, { withFileTypes: true })) {
+        if (!doc.isFile()) continue;
+        if (
+          symlink(path.join(docsDir, doc.name), path.join(targetPluginDir, doc.name), {
+            optional: true,
+          })
+        ) {
+          linked.push(doc.name);
+        }
+      }
+    }
     if (linked.length === 0) {
       removePath(targetPluginDir);
       log(`Skipping plugins/${kind}/${entry.name}: no docs to publish`);

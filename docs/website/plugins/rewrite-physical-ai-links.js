@@ -9,6 +9,7 @@
 //   physical-ai-studio/application/docs/<x> -> /development-stack/physical-ai/studio/<x>
 //   physical-ai-studio/library/docs/<x>     -> /development-stack/physical-ai/training/<x>
 //   physicalai/docs/<x>                     -> /development-stack/physical-ai/runtime/<x>
+//   physicalai/plugins/{robots,cameras}/<plugin>/docs/<x>.md -> /development-stack/physical-ai/runtime/<kind>/<plugin>/<x>
 //   physicalai/plugins/{robots,cameras}/<x> -> /development-stack/physical-ai/runtime/<kind>/<x>
 
 const ROUTE_ROOT = "/development-stack/physical-ai";
@@ -31,6 +32,12 @@ const RULES = [
       /^https:\/\/github\.com\/openvinotoolkit\/physicalai\/blob\/main\/docs(?:\/(.*))?$/,
     route: () => `${ROUTE_ROOT}/runtime`,
     match: (path) => path.endsWith(".md") || path === "" || path.endsWith("/"),
+  },
+  {
+    pattern:
+      /^https:\/\/github\.com\/openvinotoolkit\/physicalai\/blob\/main\/plugins\/(robots|cameras)\/([^/]+)\/docs\/(.+)$/,
+    route: (match) => `${ROUTE_ROOT}/runtime/${match[1]}/${match[2]}`,
+    match: (path) => path.endsWith(".md"),
   },
   {
     pattern:
@@ -67,17 +74,31 @@ function rewriteUrl(url) {
   return url;
 }
 
-function visitLinks(node) {
+function visitLinks(node, pluginBase) {
   if (!node || typeof node !== "object") return;
   if (node.type === "link" && typeof node.url === "string") {
-    node.url = rewriteUrl(node.url);
+    if (pluginBase && /^docs\/[^/#]+\.md(?:#.*)?$/.test(node.url)) {
+      node.url = toRoute(pluginBase, node.url.replace(/^docs\//, ""));
+    } else {
+      node.url = rewriteUrl(node.url);
+    }
   }
   if (Array.isArray(node.children)) {
-    for (const child of node.children) visitLinks(child);
+    for (const child of node.children) visitLinks(child, pluginBase);
   }
 }
 
+// Relative docs/<file>.md links inside a plugin README resolve to the flattened
+// plugin page under runtime/<kind>/<plugin>/.
+function pluginBaseForFile(filePath) {
+  if (typeof filePath !== "string") return null;
+  const match = filePath
+    .replace(/\\/g, "/")
+    .match(/\/physical-ai\/runtime\/(robots|cameras)\/([^/]+)\/[^/]+$/);
+  return match ? `${ROUTE_ROOT}/runtime/${match[1]}/${match[2]}` : null;
+}
+
 module.exports = function rewritePhysicalAiLinks() {
-  return (tree) => visitLinks(tree);
+  return (tree, file) => visitLinks(tree, pluginBaseForFile(file?.path));
 };
 module.exports.rewriteUrl = rewriteUrl;

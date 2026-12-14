@@ -137,10 +137,12 @@ async function createConfig() {
             "**/fragment_*.md",
             "**/feature_plans/**",
           ],
+          beforeDefaultRemarkPlugins: [
+            remarkRewritePhysicalAiLinks,
+          ],
           remarkPlugins: [
             remarkMath,
             remarkAiActions,
-            remarkRewritePhysicalAiLinks,
           ],
           rehypePlugins: [rehypeKatex],
         },

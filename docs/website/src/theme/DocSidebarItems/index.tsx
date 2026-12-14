@@ -16,7 +16,7 @@ import { createContext, useContext, type ComponentProps } from "react";
 import styles from "./styles.module.css";
 
 const sections = [
-  { sidebar: "developmentStackSidebar", label: "Overview" },
+  { sidebar: "developmentStackSidebar", label: "Robotics AI Suite" },
   { sidebar: "physicalAiStudioSidebar", label: "Physical AI Studio" },
   { sidebar: "physicalAiTrainingSidebar", label: "Physical AI Learning" },
   { sidebar: "physicalAiRuntimeSidebar", label: "Physical AI Runtime" },
@@ -35,7 +35,7 @@ function SectionPicker({ selected, activeVersion }: {
   return (
     <li className={styles.picker}>
       <label>
-        Documentation section
+        Product
         <select
           value={selected.sidebar}
           onChange={(event) => {
