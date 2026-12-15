@@ -275,10 +275,9 @@ async function checkDocumentationPicker(page, testUrl) {
   ]) {
     await goToProduct(label, path, title);
     await sidebar.getByRole("link", { name: title, exact: true }).waitFor({ timeout: 10000 });
-    const tabLabel = (await physicalAiTab.innerText()).trim();
-    const shortLabel = title.replace("Physical AI ", "");
-    if (tabLabel !== shortLabel) {
-      throw new Error(`Expected the Physical AI tab to show ${shortLabel}, got ${tabLabel}`);
+    const tabLabel = (await physicalAiTab.innerText()).replace(/\s+/g, " ").trim();
+    if (tabLabel !== title) {
+      throw new Error(`Expected the Physical AI tab to show ${title}, got ${tabLabel}`);
     }
     const expandedStates = () => topLevelCarets.evaluateAll((buttons) =>
       buttons.map((button) => button.getAttribute("aria-expanded")));

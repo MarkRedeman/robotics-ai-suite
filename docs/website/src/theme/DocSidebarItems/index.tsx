@@ -22,17 +22,47 @@ import {
   type ComponentProps,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
+import { createPortal } from "react-dom";
 
 import styles from "./styles.module.css";
 
 const sections = [
-  { sidebar: "developmentStackSidebar", label: "Robotics AI Suite" },
-  { sidebar: "physicalAiStudioSidebar", label: "Physical AI Studio", shortLabel: "Studio" },
-  { sidebar: "physicalAiTrainingSidebar", label: "Physical AI Learning", shortLabel: "Learning" },
-  { sidebar: "physicalAiRuntimeSidebar", label: "Physical AI Runtime", shortLabel: "Runtime" },
+  {
+    sidebar: "developmentStackSidebar",
+    label: "Robotics AI Suite",
+    lines: ["Robotics", "AI Suite"] as const,
+    description: "Suite overview, platform setup & ROS 2 stack",
+    glyph: "R",
+    accent: "suite",
+  },
+  {
+    sidebar: "physicalAiStudioSidebar",
+    label: "Physical AI Studio",
+    lines: ["Physical AI", "Studio"] as const,
+    description: "Web UI for datasets, training & deployment",
+    glyph: "S",
+    accent: "studio",
+  },
+  {
+    sidebar: "physicalAiTrainingSidebar",
+    label: "Physical AI Learning",
+    lines: ["Physical AI", "Learning"] as const,
+    description: "Train, benchmark & export VLA policies",
+    glyph: "L",
+    accent: "learning",
+  },
+  {
+    sidebar: "physicalAiRuntimeSidebar",
+    label: "Physical AI Runtime",
+    lines: ["Physical AI", "Runtime"] as const,
+    description: "Low-latency policy inference on robot hardware",
+    glyph: "R",
+    accent: "runtime",
+  },
 ] as const;
 
 const suiteSection = sections[0];
+const productSections = sections.slice(1);
 
 const IndependentCategories = createContext(false);
 type SidebarProps = ComponentProps<typeof DocSidebarItems>;
@@ -46,13 +76,14 @@ function SectionPicker({ selected, activeVersion }: {
   const { pathname } = useLocation();
   const mobileSidebar = useNavbarMobileSidebar();
   const [open, setOpen] = useState(false);
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null);
   const rootRef = useRef<HTMLLIElement>(null);
+  const tabListRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
   const menuId = useId();
 
   const physicalAiActive = selected != null && selected.sidebar !== suiteSection.sidebar;
-  const physicalAiLabel = physicalAiActive ? selected.shortLabel : "Physical AI";
 
   const navigateTo = (sidebar: string) => {
     const target = activeVersion.sidebars?.[sidebar]?.link;
@@ -67,9 +98,23 @@ function SectionPicker({ selected, activeVersion }: {
   }, [pathname]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setMenuPos(null);
+      return;
+    }
+    const updatePosition = () => {
+      const rect = tabListRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setMenuPos({ top: Math.round(rect.bottom + 4), left: Math.round(rect.left) });
+    };
+    updatePosition();
     const onPointerDown = (event: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (
+        rootRef.current &&
+        !rootRef.current.contains(target) &&
+        !menuRef.current?.contains(target)
+      ) {
         setOpen(false);
       }
     };
@@ -78,9 +123,13 @@ function SectionPicker({ selected, activeVersion }: {
     };
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
     return () => {
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
     };
   }, [open]);
 
@@ -129,17 +178,70 @@ function SectionPicker({ selected, activeVersion }: {
     }
   };
 
+  const renderMenuItem = (section: Section) => {
+    const isActive = selected?.sidebar === section.sidebar;
+    return (
+      <li key={section.sidebar} role="none">
+        <button
+          type="button"
+          role="menuitem"
+          aria-label={section.label}
+          aria-current={isActive ? "page" : undefined}
+          className={clsx(styles.menuItem, isActive && styles.menuItemActive)}
+          onClick={() => navigateTo(section.sidebar)}
+        >
+          <span
+            className={clsx(
+              styles.logo,
+              styles[`logo_${section.accent}`],
+              isActive && styles.logoActive,
+            )}
+            aria-hidden="true"
+          >
+            {section.glyph}
+          </span>
+          <span className={styles.menuItemText}>
+            <span className={styles.menuItemTitle}>{section.label}</span>
+            <span className={styles.menuItemDescription}>{section.description}</span>
+          </span>
+          {isActive && (
+            <svg
+              className={styles.check}
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M3.5 8.5L6.5 11.5L12.5 4.5"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          )}
+        </button>
+      </li>
+    );
+  };
+
   return (
     <li ref={rootRef} className={styles.picker}>
-      <div className={styles.tabList} role="tablist" aria-label="Product">
+      <div ref={tabListRef} className={styles.tabList} role="tablist" aria-label="Product">
         <button
           type="button"
           role="tab"
+          aria-label={suiteSection.label}
           aria-selected={!physicalAiActive}
-          className={clsx(styles.tab, !physicalAiActive && styles.tabActive)}
+          className={clsx(styles.tab, styles.suiteTab, !physicalAiActive && styles.tabActive)}
           onClick={() => navigateTo(suiteSection.sidebar)}
         >
-          <span className={styles.tabLabel}>{suiteSection.label}</span>
+          <span className={styles.tabLabel}>
+            <span className={styles.tabPrimaryLine}>{suiteSection.lines[0]}</span>
+            <span className={styles.tabSecondaryLine}>{suiteSection.lines[1]}</span>
+          </span>
         </button>
         <button
           ref={triggerRef}
@@ -151,17 +253,27 @@ function SectionPicker({ selected, activeVersion }: {
           aria-controls={menuId}
           className={clsx(
             styles.tab,
+            styles.productTab,
             physicalAiActive && styles.tabActive,
             open && styles.tabOpen,
           )}
           onClick={() => setOpen((prev) => !prev)}
           onKeyDown={onTriggerKeyDown}
         >
-          <span className={styles.tabLabel}>{physicalAiLabel}</span>
+          {physicalAiActive ? (
+            <span className={styles.tabLabel}>
+              <span className={styles.tabSecondaryLine}>{selected.lines[0]}</span>
+              <span className={styles.tabPrimaryLine}>{selected.lines[1]}</span>
+            </span>
+          ) : (
+            <span className={styles.tabLabel}>
+              <span className={styles.tabOverviewLine}>Overview</span>
+            </span>
+          )}
           <svg
             className={clsx(styles.chevron, open && styles.chevronOpen)}
-            width="11"
-            height="11"
+            width="12"
+            height="12"
             viewBox="0 0 12 12"
             fill="none"
             aria-hidden="true"
@@ -177,51 +289,26 @@ function SectionPicker({ selected, activeVersion }: {
         </button>
       </div>
 
-      {open && (
-        <ul
-          ref={menuRef}
-          id={menuId}
-          className={styles.menu}
-          role="menu"
-          aria-label="Physical AI products"
-          onKeyDown={onMenuKeyDown}
-        >
-          {sections.map(({ sidebar, label }) => {
-            const isActive = selected?.sidebar === sidebar;
-            return (
-              <li key={sidebar} role="none">
-                <button
-                  type="button"
-                  role="menuitem"
-                  aria-current={isActive ? "page" : undefined}
-                  className={clsx(styles.menuItem, isActive && styles.menuItemActive)}
-                  onClick={() => navigateTo(sidebar)}
-                >
-                  <span>{label}</span>
-                  {isActive && (
-                    <svg
-                      className={styles.check}
-                      width="14"
-                      height="14"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M3.5 8.5L6.5 11.5L12.5 4.5"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {open &&
+        menuPos &&
+        createPortal(
+          <ul
+            ref={menuRef}
+            id={menuId}
+            className={styles.menu}
+            style={{ top: menuPos.top, left: menuPos.left }}
+            role="menu"
+            aria-label="Physical AI products"
+            onKeyDown={onMenuKeyDown}
+          >
+            {renderMenuItem(suiteSection)}
+            <li role="separator" className={styles.menuSeparator}>
+              <span className={styles.menuGroupLabel}>Physical AI Products</span>
+            </li>
+            {productSections.map(renderMenuItem)}
+          </ul>,
+          document.body,
+        )}
     </li>
   );
 }
