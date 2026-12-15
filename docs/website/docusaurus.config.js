@@ -1,6 +1,7 @@
 // @ts-check
 
 const path = require("path");
+const { themes } = require("prism-react-renderer");
 
 const legacyRedirects = require("./plugins/legacy-redirects");
 const remarkAiActions = require("./plugins/llms-text/remark-ai-actions");
@@ -207,8 +208,17 @@ async function createConfig() {
         copyright: '<div id="footer-custom-content" data-include="footer-unified"></div>',
       },
       prism: {
-        theme: require("prism-react-renderer").themes.github,
-        darkTheme: require("prism-react-renderer").themes.dracula,
+        theme: themes.github,
+        darkTheme: {
+          ...themes.dracula,
+          // Keep comments readable on the site's dark navy code background.
+          styles: themes.dracula.styles.map((style) =>
+            style.types.includes("comment")
+              ? { ...style, style: { ...style.style, color: "#9aa8d8" } }
+              : style,
+          ),
+        },
+        additionalLanguages: ["bash", "python", "c", "cpp"],
       },
       mermaid: {
         theme: { light: "neutral", dark: "dark" },
