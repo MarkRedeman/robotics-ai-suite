@@ -142,10 +142,10 @@ sudo apt-get install cmake libopenblas-dev libssl-dev portaudio19-dev ffmpeg git
    ovc model_eb.onnx --output_model=model_eb_fp16
    ```
 
-6. Modify the `configuration.json` file of the speech model:
+6. In the speech model's `configuration.json` file, update `model_name_in_hub.ms`
+   and `file_path_metas.init_param`:
 
-   ```console
-   # modify model_name_in_hub.ms & file_path_metas.init_param
+   ```json
    {
      "framework": "pytorch",
      "task" : "auto-speech-recognition",
@@ -264,7 +264,7 @@ Follow the OpenVINO™ documentation below to export and save the `SAM` model:
 Modify the loading PATH of models to the exported model path. The
 default path is:
 
-```console
+```python
 # <path_to_llm-robotics-demo>/LLM/utils/mobilesam_helper.py:L91-L92
 ov_sam_encoder_path = os.path.join(home_dir, "ov_models/sam_image_encoder.xml")
 ov_sam_predictor_path = os.path.join(home_dir, "ov_models/sam_mask_predictor.xml")
@@ -279,7 +279,7 @@ Follow the OpenVINO™ documentation below to export and save the `CLIP (ViT-B)`
 
 Modify the loading PATH of models to the exported model path. The default path is:
 
-```console
+```python
 # <path_to_llm-robotics-demo>/LLM/utils/mobilesam_helper.py:L90
 clip_model_path = os.path.join(home_dir, "ov_models/clip-vit-base-patch16/FP16/openvino_model.xml")
 ```
@@ -301,7 +301,7 @@ Set the environment variable:
 
 Modify the loading PATH of models to the exported model path. The default path is:
 
-```console
+```python
 # <path_to_llm-robotics-demo>/LLM/llm_bridge.py:L31
 self.model_path = os.path.join(home_dir, "ov_models/Phi-4-mini-instruct-int8-ov")
 ```
@@ -356,7 +356,7 @@ FunASR and LLM applications require an active network connection.
    If the real-time application launches successfully, the terminal
    will show the following:
 
-   ```console
+   ```text
    Axis 0 initialized.
    Axis 1 initialized.
    Axis 2 initialized.

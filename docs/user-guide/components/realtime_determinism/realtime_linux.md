@@ -158,7 +158,7 @@ Default parameters are used unless otherwise specified. Run the script with
 
 On a **non-realtime** system, the result might be similar to the following:
 
-```console
+```text
 T: 0 ( 3431) P:99 I:1000 C: 100000 Min:      5 Act:   10 Avg:   14 Max:   39242
 T: 1 ( 3432) P:98 I:1500 C:  66934 Min:      4 Act:   10 Avg:   17 Max:   39661
 ```
@@ -168,7 +168,7 @@ worst-case latency of 39.242 ms / 39242 us (**Max** value).
 
 On a **realtime-enabled** system, the result might be similar to the following:
 
-```console
+```text
 T: 0 ( 3407) P:99 I:1000 C: 100000 Min:      7 Act:   10 Avg:   10 Max:      18
 T: 1 ( 3408) P:98 I:1500 C:  67043 Min:      7 Act:    8 Avg:   10 Max:      22
 ```

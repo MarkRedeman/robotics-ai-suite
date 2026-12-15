@@ -329,7 +329,7 @@ Test binary will be released in
 :::tip
 Useful command parameters:
 
-```console
+```text
 -r      Motor start running
 -t      Set measure time for minutes, default is no time limitation
 ```

@@ -111,26 +111,26 @@ All pipelines also publish the annotated camera image on ``/ros2_openvino_toolki
 
 ## Launch Arguments
 
-```bash
+```yaml
 device:
 ```
 
 The OpenVINO™ inference device for all models of the pipeline, for example `CPU`, `GPU`, `NPU`
 or `AUTO`. If not specified, the `engine` value of the pipeline YAML file is used.
 
-```bash
+```yaml
 viewer:
 ```
 
 The viewer for the annotated image: `rqt` (default), `rviz2` or `none`.
 
-```bash
+```yaml
 fetch_models:
 ```
 
 If `true`, the missing models are exported before the pipeline starts.
 
-```bash
+```yaml
 yaml_path:
 ```
 

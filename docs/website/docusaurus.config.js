@@ -222,7 +222,7 @@ async function createConfig() {
               : style,
           ),
         },
-        additionalLanguages: ["bash", "python", "c", "cpp"],
+        additionalLanguages: ["bash", "python", "c", "cpp", "cmake", "makefile"],
       },
       mermaid: {
         theme: { light: "neutral", dark: "dark" },

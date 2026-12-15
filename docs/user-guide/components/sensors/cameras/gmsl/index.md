@@ -238,7 +238,7 @@ cp acpi/ipu7/max96724-cexd-intrbl_d3_isx031.asl acpi/ipu7/max96724-cexd-intrbl_d
 script/acpi/gen_ssdt.sh acpi/ipu7/max96724-cexd-intrbl_d3_isx031.asl
 ```
 compile SSDT overlay from `/usr/share/camera/acpi/ipu7/` into a custom `/boot/img_ssdt.img`.
-```console
+```text
 Intel ACPI Component Architecture
 ASL+ Optimizing Compiler/Disassembler version 20250807
 Copyright (c) 2000 - 2025 Intel Corporation
@@ -258,7 +258,7 @@ Update `GRUB_EARLY_INITRD_LINUX_CUSTOM` to `/etc/default/grub.d/ssdt.cfg` :
 update-grub
 ```
 
-```console
+```text
 Sourcing file `/etc/default/grub'
 Sourcing file `/etc/default/grub.d/09_eci-user.cfg'
 Sourcing file `/etc/default/grub.d/ssdt.cfg'
@@ -297,7 +297,7 @@ sudo dmesg | grep SSDT
 
 You should see output similar to:
 
-```console
+```text
 ACPI: SSDT ACPI table found in initrd [kernel/firmware/acpi/max96724-cexd-intrbl_d3_isx031-custom.aml][0x143d]
 ACPI: Table Upgrade: install [SSDT-      - IMG_IPU]
 ACPI: SSDT 0x00000000678E6000 00143D (v02        IMG_IPU  20260513 INTL 20250404)
@@ -309,7 +309,7 @@ Confirm that the `i2c_atr` module is used by `max_serdes`:
 lsmod | grep i2c_atr
 ```
 
-```console
+```text
 i2c_atr                24576  1 max_serdes
 ```
 
@@ -401,7 +401,7 @@ on the system and the selected streams.
 sudo /usr/share/camera/acpi/mc-setup.sh
 ```
 
-```console
+```text
 Configuration summary:
 DES0 CH0        Sensor model    d4xx
                 Stream          [depth]  1280x720   UYVY8_1X16    30.000 FPS -->  /dev/video0
@@ -433,7 +433,7 @@ sudo /usr/share/camera/acpi/mc-setup.sh \
   'des=0,link=0,stream=[depth,format=FIXED,res=1280x720,fps=30],[rgb,format=YUYV8_1X16,res=1280x800,fps=30],[ir,format=VYUY8_1X16,res=1280x720,fps=30],[imu,format=Y8_1X8,res=38x1,fps=400]'
 ```
 
-```console
+```text
 Configuration summary:
 DES0 CH0        Sensor model    d4xx
                 Stream          [depth]  1280x720   UYVY8_1X16    30.000 FPS -->  /dev/video0
@@ -453,7 +453,7 @@ sudo /usr/share/camera/acpi/mc-setup.sh \
   'des=0,link=1,stream=[depth,format=UYVY8_1X16,res=640x480,fps=90],[rgb,format=YUYV8_1X16,res=424x240,fps=5]'
 ```
 
-```console
+```text
 Configuration summary:
 DES0 CH0        Sensor model    d4xx
                 Stream          [depth]  1280x720   UYVY8_1X16    30.000 FPS -->  /dev/video0
@@ -503,7 +503,7 @@ both with the same resolution.
 sudo /usr/share/camera/acpi/mc-setup.sh
 ```
 
-```console
+```text
 Configuration summary:
 DES0 CH0        Sensor model    isx031
                 Stream          [single] 1920x1536  UYVY8_1X16    30.000 FPS -->  /dev/video0
@@ -524,7 +524,7 @@ DES1 CH0        Sensor model    isx031
 sudo /usr/share/camera/acpi/mc-setup.sh des=0,link=1 des=0,link=2
 ```
 
-```console
+```text
 Configuration summary:
 DES0 CH1        Sensor model    isx031
                 Stream          [single] 1920x1536  UYVY8_1X16    30.000 FPS -->  /dev/video1
@@ -538,7 +538,7 @@ DES0 CH2        Sensor model    isx031
 sudo /usr/share/camera/acpi/mc-setup.sh des=0,link=0,res=1920x1080,fps=60
 ```
 
-```console
+```text
 Configuration summary:
 DES0 CH0        Sensor model    isx031
                 Stream          [single] 1920x1080  UYVY8_1X16    60.000 FPS -->  /dev/video0
@@ -605,7 +605,7 @@ v4l2-ctl -d /dev/videoN --stream-mmap --stream-count=150
 
 You should see output similar to:
 
-```console
+```text
 <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< 29.99 fps
 <<<<<<<<<<<<<<<<<<<<<<<<<<<< 29.99 fps
 <<<<<<<<<<<<<<<<<<<<<<<<<<<< 29.99 fps
