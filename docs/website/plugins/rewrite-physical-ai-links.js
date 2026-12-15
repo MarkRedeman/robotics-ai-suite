@@ -164,6 +164,45 @@ function rewriteUrl(url) {
   return url;
 }
 
+// Raw JSX attributes are not processed by Docusaurus's Markdown image
+// transform, so turn relative docs/<file> paths into webpack asset imports.
+function assetRequireAttributeValue(relativePath) {
+  return {
+    type: "mdxJsxAttributeValueExpression",
+    value: `require(${JSON.stringify(relativePath)}).default`,
+    data: {
+      estree: {
+        type: "Program",
+        sourceType: "module",
+        comments: [],
+        body: [
+          {
+            type: "ExpressionStatement",
+            expression: {
+              type: "MemberExpression",
+              object: {
+                type: "CallExpression",
+                callee: { type: "Identifier", name: "require" },
+                arguments: [
+                  {
+                    type: "Literal",
+                    value: relativePath,
+                    raw: JSON.stringify(relativePath),
+                  },
+                ],
+                optional: false,
+              },
+              property: { type: "Identifier", name: "default" },
+              computed: false,
+              optional: false,
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
 function visitLinks(node, pluginBase) {
   if (!node || typeof node !== "object") return;
   if (node.type === "link" && typeof node.url === "string") {
@@ -176,6 +215,28 @@ function visitLinks(node, pluginBase) {
   if (node.type === "image" && pluginBase && typeof node.url === "string") {
     const match = /^docs\/([^/#]+)$/.exec(node.url);
     if (match) node.url = `./${match[1]}`;
+  }
+  if (pluginBase && Array.isArray(node.attributes)) {
+    for (const attribute of node.attributes) {
+      if (
+        !attribute ||
+        attribute.type !== "mdxJsxAttribute" ||
+        typeof attribute.value !== "string"
+      ) {
+        continue;
+      }
+      if (
+        attribute.name !== "src" &&
+        attribute.name !== "srcset" &&
+        attribute.name !== "srcSet"
+      ) {
+        continue;
+      }
+      const match = /^docs\/([^/#\s,]+)$/.exec(attribute.value);
+      if (!match) continue;
+      if (attribute.name !== "src") attribute.name = "srcSet";
+      attribute.value = assetRequireAttributeValue(`./${match[1]}`);
+    }
   }
   if (Array.isArray(node.children)) {
     for (const child of node.children) visitLinks(child, pluginBase);
