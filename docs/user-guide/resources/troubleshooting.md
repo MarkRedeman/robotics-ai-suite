@@ -18,7 +18,7 @@
 
 2. **MESA: warning: Driver does not support the 0x7d51 PCI ID**
 
-   ```console
+   ```text
    MESA: warning: driver does not support the 0x7d51 PCI ID.
    DRI3 not available
    ```
@@ -32,7 +32,7 @@
 
 3. **IPEX workloads are incompatible with the Intel NPU driver**
 
-   ```console
+   ```text
    RuntimeError: Native API failed. Native API returns: -1102 (PI_ERROR_UNINITIALIZED) -1102 (PI_ERROR_UNINITIALIZED)
    ```
 
@@ -84,7 +84,7 @@
 
 6. **IOMMU device unassignment failed during ACRN hypervisor startup**
 
-   ```console
+   ```text
    failed to unassign iommu device!
    ```
 

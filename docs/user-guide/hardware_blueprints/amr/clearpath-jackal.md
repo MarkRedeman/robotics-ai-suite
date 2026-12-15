@@ -111,7 +111,7 @@ Do not run ``lsusb -v`` to get the serial number because the serial number displ
    number of the camera in the example below is ``207522xxxx38`` (some digits
    are masked here to preserve confidentiality).
 
-   ```console
+   ```text
    [realsense2_camera_node-1] [INFO] [1709051840.999128954] [camera.camera]: RealSense ROS v4.54.1
    [realsense2_camera_node-1] [INFO] [1709051840.999193090] [camera.camera]: Built with LibRealSense v2.55.0
    [realsense2_camera_node-1] [INFO] [1709051840.999200850] [camera.camera]: Running with LibRealSense v2.55.0
@@ -310,7 +310,7 @@ You need to define a camera in the ``sensors`` section of your robot.yaml file.
    created on a system with package version 4.55.
    :::
 
-   ```console
+   ```text
    /cmd_vel
    /diagnostics
    /diagnostics_agg
@@ -460,7 +460,7 @@ Log in as the ``administrator`` to run the following steps:
    the output of this command must indicate that the ``/cmd_vel`` topic is
    subscribed by the ``twist_mux`` node:
 
-   ```console
+   ```text
    Type: geometry_msgs/msg/Twist
 
    Publisher count: 0

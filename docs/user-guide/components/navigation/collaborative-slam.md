@@ -82,7 +82,7 @@ When installing a collaborative SLAM package, use the specified command line too
 below to identify the integrated GPU on your system. Once determined, select
 the GPU during the installation process. Select option `3. gen12lp`, if unsure.
 
-```console
+```text
 Configuring liborb-lze
 ----------------------
 Select the Intel integrated GPU present on this system. Hint: In another
@@ -198,7 +198,7 @@ Select GPU Generation (1, 2, or 3):
    (hint: look for the output, "got 0 images in past 3.0s"). Press CTRL-C when
    you see this to stop the executing script.
 
-   ```console
+   ```text
    [univloc_tracker_ros-1] [INFO] [1694539167.880197983] [univloc_tracker_0]: UnivLoc (unconnected) got 0 images in past 3.0s. Localized/processed 0/0 (0.00 Hz). Totally 2525/2525 (100.00%).
    ```
 
@@ -283,7 +283,7 @@ Select GPU Generation (1, 2, or 3):
    (hint: look for the output, "got 0 images in past 3.0s"). Press CTRL-C when
    you see this to stop the executing script.
 
-   ```console
+   ```text
    [univloc_tracker_ros-1] [INFO] [1694539167.880197983] [univloc_tracker_0]: UnivLoc (unconnected) got 0 images in past 3.0s. Localized/processed 0/0 (0.00 Hz). Totally 2525/2525 (100.00%).
    ```
 
@@ -349,7 +349,7 @@ they are not yet ready and will be integrated later.
    (hint: look for the output, "got 0 images in past 3.0s"). Press CTRL-C when
    you see this to stop the executing script.
 
-   ```console
+   ```text
    [univloc_tracker_ros-1] [INFO] [1694539167.880197983] [univloc_tracker_0]: UnivLoc (unconnected) got 0 images in past 3.0s. Localized/processed 0/0 (0.00 Hz). Totally 2525/2525 (100.00%).
    ```
 
@@ -447,7 +447,7 @@ they are not yet ready and will be integrated later.
    since they are the default values and should increase over time. On the opened RViz,
    you see the pose trajectory when Lidar data is used.
 
-   ```console
+   ```yaml
    header:
    stamp:
       sec: 1
@@ -466,7 +466,7 @@ they are not yet ready and will be integrated later.
    (hint: look for the output, "got 0 images in past 3.0s"). Press CTRL-C when
    you see this to stop the executing script.
 
-   ```console
+   ```text
    [univloc_tracker_ros-1] [INFO] [1694539167.880197983] [univloc_tracker_0]: UnivLoc (unconnected) got 0 images in past 3.0s. Localized/processed 0/0 (0.00 Hz). Totally 2525/2525 (100.00%).
    ```
 
@@ -532,7 +532,7 @@ they are not yet ready and will be integrated later.
    (hint: look for the output, "got 0 images in past 3.0s"). Press CTRL-C when
    you see this to stop the executing script.
 
-   ```console
+   ```text
    [univloc_tracker_ros-1] [INFO] [1694539167.880197983] [univloc_tracker_0]: UnivLoc (unconnected) got 0 images in past 3.0s. Localized/processed 0/0 (0.00 Hz). Totally 2525/2525 (100.00%).
    ```
 
@@ -576,7 +576,7 @@ they are not yet ready and will be integrated later.
    (hint: look for the output, "got 0 images in past 3.0s"). Press CTRL-C when
    you see this to stop the executing script.
 
-   ```console
+   ```text
    [univloc_tracker_ros-1] [INFO] [1694539167.880197983] [univloc_tracker_0]: UnivLoc (unconnected) got 0 images in past 3.0s. Localized/processed 0/0 (0.00 Hz). Totally 2525/2525 (100.00%).
    ```
 

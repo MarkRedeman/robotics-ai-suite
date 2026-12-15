@@ -483,7 +483,7 @@ Default parameters are used unless otherwise specified. Run `cyclictest --help` 
 
 On a **realtime-enabled** system, the result might be similar to the following:
 
-```console
+```text
 T: 0 ( 3407) P:99 I:1000 C: 100000 Min:      928 Act:   1376 Avg:   1154 Max:      18373
 ```
 
