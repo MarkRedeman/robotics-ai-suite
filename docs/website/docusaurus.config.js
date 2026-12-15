@@ -39,6 +39,10 @@ async function createConfig() {
   baseUrl: process.env.BASE_URL || "/",
   trailingSlash: true,
 
+  future: {
+    faster: { rspackBundler: true },
+  },
+
   headTags: [
     {
       tagName: "script",
